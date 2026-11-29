@@ -184,6 +184,18 @@ jobs:
           make -j"$(nproc)"
           df -h /
 
+      - name: Report image size breakdown
+        run: |
+          set -eux
+          echo "Firefox ESR footprint:"
+          du -sh buildroot/output/target/opt/gecko || true
+          echo "System runtime footprint:"
+          du -sh buildroot/output/target/usr || true
+          echo "Largest top-level target directories:"
+          du -h -d 1 buildroot/output/target | sort -h | tail -n 15
+          echo "Generated filesystem image sizes:"
+          ls -lh buildroot/output/images/
+
       - name: Verify ISO output
         run: |
           set -eux
