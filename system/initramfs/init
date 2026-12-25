@@ -1,0 +1,21 @@
+#!/bin/sh
+# Minimal PID 1 for the first boot milestone.
+# BusyBox must be installed at /bin/busybox in the initramfs.
+
+PATH=/bin:/sbin
+export PATH
+
+mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
+mount -t proc proc /proc 2>/dev/null || true
+mount -t sysfs sysfs /sys 2>/dev/null || true
+mount -t devpts devpts /dev/pts 2>/dev/null || true
+
+mkdir -p /dev/pts /run /tmp
+printf '\nWeb Linux: early userspace started.\n'
+
+if [ -x /sbin/init ]; then
+    exec /sbin/init
+fi
+
+echo "No system init is installed yet; entering the rescue shell."
+exec /bin/sh
