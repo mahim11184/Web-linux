@@ -1,0 +1,4 @@
+NAME="Web Linux"
+ID=web-linux
+PRETTY_NAME="Web Linux (development)"
+VERSION="0.1.0-dev"
