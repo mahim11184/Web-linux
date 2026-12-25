@@ -1,0 +1,61 @@
+name: Build Web Linux ISO
+
+on:
+  push:
+    branches: [fresh-start]
+    paths:
+      - 'boot/**'
+      - 'system/**'
+      - 'scripts/**'
+      - 'Makefile'
+      - '.github/workflows/build-iso.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-linux-iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-x86_64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      KERNEL_VERSION: 6.18.71
+      LIMINE_VERSION: 12.12.0
+      JOBS: 2
+    steps:
+      - name: Checkout fresh-start
+        uses: actions/checkout@v4
+        with:
+          ref: fresh-start
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential busybox-static cpio curl flex libelf-dev libssl-dev xorriso xz-utils
+
+      - name: Build Linux kernel
+        run: ./scripts/build-kernel.sh
+
+      - name: Build minimal initramfs
+        run: make initramfs BUSYBOX=/usr/bin/busybox
+
+      - name: Fetch pinned Limine binary release
+        run: |
+          git clone --depth=1 --branch="v${LIMINE_VERSION}-binary" https://github.com/limine-bootloader/limine.git out/limine
+          make -C out/limine
+
+      - name: Package bootable ISO
+        run: ./scripts/make-iso.sh
+
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-linux-x86_64-iso
+          path: out/web-linux-x86_64.iso
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
