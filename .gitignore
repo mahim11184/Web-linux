@@ -1,4 +1,9 @@
-/buildroot/
-/dist/
-/firefox-esr.tar.xz
+/build/
+/out/
 *.iso
+*.img
+*.cpio
+*.cpio.gz
+*.elf
+*.map
+*.log
