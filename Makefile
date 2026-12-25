@@ -3,7 +3,7 @@ SHELL := /usr/bin/env bash
 .PHONY: help check kernel initramfs iso clean
 
 help:
-	@printf '%s\\n' 'Targets:' '  check      Validate shell scripts' '  kernel     Build pinned x86_64 Linux kernel' '  initramfs  Build initramfs (requires BUSYBOX=/path/to/static/busybox)' '  iso        Package kernel + initramfs with Limine (requires out/limine)' '  clean      Remove generated output'
+	@printf '%s\n' 'Targets:' '  check      Validate shell scripts' '  kernel     Build pinned x86_64 Linux kernel' '  initramfs  Build initramfs (requires BUSYBOX=/path/to/static/busybox)' '  iso        Package kernel + initramfs with Limine (requires out/limine)' '  clean      Remove generated output'
 
 check:
 	@bash -n scripts/build-kernel.sh
