@@ -1,0 +1,3 @@
+#!/bin/sh
+# Basic initramfs startup hooks.
+mount -a 2>/dev/null || true
