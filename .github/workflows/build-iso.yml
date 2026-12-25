@@ -14,9 +14,10 @@ on:
 permissions:
   contents: read
 
+# Do not cancel a long kernel build just because another source-check push lands.
 concurrency:
   group: web-linux-iso-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-x86_64:
@@ -38,7 +39,7 @@ jobs:
           sudo apt-get install -y bc bison build-essential busybox-static cpio curl flex libelf-dev libssl-dev xorriso xz-utils
 
       - name: Build Linux kernel
-        run: ./scripts/build-kernel.sh
+        run: bash ./scripts/build-kernel.sh
 
       - name: Build minimal initramfs
         run: make initramfs BUSYBOX=/usr/bin/busybox
@@ -49,7 +50,7 @@ jobs:
           make -C out/limine
 
       - name: Package bootable ISO
-        run: ./scripts/make-iso.sh
+        run: bash ./scripts/make-iso.sh
 
       - name: Upload ISO
         uses: actions/upload-artifact@v4
